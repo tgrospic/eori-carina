@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="hr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EORI zahtjev za hrvatsku tvrtku: popuni obrazac iz OIB-a</title>
+    <meta name="description" content="Upiši OIB i podaci tvrtke popune se iz Sudskog registra. Provjeri ih i otvori popunjen službeni obrazac Carinske uprave za EORI broj kao PDF. Besplatno, bez prijave, podaci ostaju na tvom uređaju." />
+    <meta name="robots" content="index, follow" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef3f3" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1719" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="hr_HR" />
+    <meta property="og:site_name" content="EORI zahtjev" />
+    <meta property="og:title" content="EORI zahtjev za hrvatsku tvrtku" />
+    <meta property="og:description" content="Upiši OIB, provjeri podatke i otvori popunjen službeni EORI obrazac kao PDF." />
+    <meta name="twitter:card" content="summary" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "EORI zahtjev",
+        "description": "Popunjava službeni obrazac Carinske uprave za dodjelu EORI broja hrvatskoj tvrtki iz njezinog OIB-a i otvara ga kao PDF.",
+        "inLanguage": "hr",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+      }
+    </script>
+    <script>
+      try { const t = localStorage.getItem('eori.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <h1>EORI zahtjev za hrvatsku tvrtku</h1>
+      <p>Upiši OIB tvrtke, a naziv i sjedište popune se iz Sudskog registra. Provjeri podatke i otvori popunjen službeni obrazac Carinske uprave za EORI broj kao PDF, pa ga ispiši, potpiši i predaj Carini. Za rad je potreban JavaScript.</p>
+    </noscript>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

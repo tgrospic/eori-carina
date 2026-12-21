@@ -1,0 +1,28 @@
+services:
+  # Development: http://localhost:5173, reloads on every change.
+  # Sources are bound in; packages come from the image (rebuild with --build after changing them).
+  dev:
+    build:
+      context: .
+      dockerfile: tooling/Dockerfile
+      target: deps
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    command: npx vite
+    ports:
+    - "5173:5173"
+    volumes:
+    - ./tooling/package.json:/app/package.json:ro
+    - ./tooling/package-lock.json:/app/package-lock.json:ro
+    - ./tooling/tsconfig.json:/app/tsconfig.json:ro
+    - ./tooling/vite.config.ts:/app/vite.config.ts:ro
+    - ./tooling/public:/app/public:ro
+    - ./src:/app/src:ro
+
+  # Production: http://localhost:8080
+  site:
+    profiles: [site]
+    build:
+      context: .
+      dockerfile: tooling/Dockerfile
+    ports:
+    - "8080:80"

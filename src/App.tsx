@@ -352,6 +352,11 @@ export function App() {
       <footer className="foot">
         <p>PDF nastaje u pregledniku i podaci ostaju na ovom uređaju. Alat ne predaje zahtjev Carini i nije službeni.</p>
         <a href="https://carina.gov.hr/e-carina/eori/2486" target="_blank" rel="noopener">Upute za predaju na carina.gov.hr</a>
+        <Skyline />
+        <a className="repo" href="https://github.com/tgrospic/eori-carina" target="_blank" rel="noopener">
+          <GitHubMark />
+          Izvorni kod na GitHubu
+        </a>
       </footer>
     </div>
   )
@@ -457,5 +462,115 @@ function ThemeSwitch({ theme, onChange }: { theme: Theme; onChange: (t: Theme) =
         </button>
       ))}
     </div>
+  )
+}
+
+// Cable car gondolas, as the [x, y] where each hangs from the cable.
+const GONDOLAS: [number, number][] = [[232, 27], [256.5, 36.6]]
+
+// Low houses in front, as [x, width, height]: each gets a tiled roof and a window.
+const HOUSES: [number, number, number][] = [
+  [0, 9, 8], [8, 9, 11], [16, 9, 7], [24, 9, 9], [96, 8, 6], [195, 8, 9], [202, 9, 7], [210, 8, 8],
+  [218, 8, 8], [225, 9, 10], [233, 8, 7], [250, 9, 7], [286, 9, 9], [294, 8, 6], [301, 10, 10], [310, 9, 8],
+  [318, 9, 11], [326, 9, 7], [334, 10, 9], [343, 9, 7], [351, 9, 10],
+]
+
+/** Zagreb skyline, traced from photos, in four layers from far to near so buildings overlap:
+ * Medvednica with the Sljeme tower and the cable car; Cibona and Zagrepčanka on both sides of Sljeme, and a smaller cathedral; the Croatian National Theatre and
+ * Lotrščak tower; St. Mark's church, the funicular (uspinjača) and low houses. */
+function Skyline() {
+  return (
+    <svg className="skyline" viewBox="0 -44 360 124" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
+      <defs>
+        <linearGradient id="ridge-fade" gradientUnits="userSpaceOnUse" x1="-180" x2="540">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset=".3" stopColor="#fff" />
+          <stop offset=".7" stopColor="#fff" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <mask id="ridge-mask"><rect x="-180" y="-44" width="720" height="124" fill="url(#ridge-fade)" /></mask>
+      </defs>
+      {/* Medvednica, fading out to both sides, with the Sljeme TV tower on its top */}
+      <path className="far" mask="url(#ridge-mask)" d={[
+        // Medvednica: a long, wooded ridge running west to east past both edges, rising gently to a broad crest with Sljeme in the
+        // middle, with a few soft secondary summits along it
+        'M-180 80V61C-120 57-76 50-36 42S28 31 56 26C84 20 104 14 132 12S160 8 180 8S216 11 240 13C264 16 276 13 '
+          + '296 17S344 30 380 36S460 50 540 57V80z',
+        // Sljeme TV tower, traced from a photo: the wide ribbed drum near the base, the slim shaft, the head with
+        // its narrower cap, and the tall antenna mast
+        'M178.4 9.5v-3.5h-3.1v-6.4h2.9v-11h-1.8v-3.7h2.3V-17.5h.8l.25-23h.5l.25 23h.8v2.4h2.3v3.7h-1.8v11h2.9v6.4h-3.1V9.5z',
+      ].join('')} />
+      {/* Sljeme cable car (žičara): the cable from the valley up to the summit, with two gondolas */}
+      <path className="cable" d="M340 68.7L184 8.5" />
+      {GONDOLAS.map(([x, y]) => (
+        <g key={x}>
+          <path className="gondola" d={`M${x} ${y}v2.4`} />
+          <path className="gondola-car" d={`M${x - 1} ${y + 2.4}h2v.6h-2zM${x - 1.2} ${y + 3}h2.4a1.4 1.4 0 0 1 1.4 1.4v2.6a1.6 1.6 0 0 1-1.6 1.6h-2a1.6 1.6 0 0 1-1.6-1.6v-2.6a1.4 1.4 0 0 1 1.4-1.4z`} />
+          <path className="windows" d={`M${x - 2} ${y + 4.4}h4v1.8h-4z`} />
+        </g>
+      ))}
+      <g className="back">
+        <path d={[
+          // Cibona: a glass cylinder with a rounded top, left of Sljeme
+          'M140 80V14a9 7 0 0 1 18 0V80z',
+          // Zagrepčanka: tall slab with an antenna mast, right of Sljeme
+          'M200 80V16h5V6h2v10h15V80z',
+        ].join('')} />
+        <path className="windows" d="M148 18h2v62h-2z" />
+        {/* cathedral, smaller and further right: two towers with slender spires, a gable between them */}
+        <g transform="translate(262 80) scale(.8) translate(-232 -80)">
+          <path d="M232 80V56h6V28l2-2 4-22 4 22 2 2V56l4-6 4 6V28l2-2 4-22 4 22 2 2V56h6V80z" />
+          <path className="windows" d="M242 32h4v8h-4zM262 32h4v8h-4zM251 80v-12a3 3 0 0 1 6 0v12z" />
+        </g>
+      </g>
+      <g className="mid">
+        <path d={[
+          // Croatian National Theatre: two wings with small corner domes, the raised centre with its main dome
+          'M40 80V62h4v-3a2.5 2.5 0 0 1 5 0v3h3v-10h1q1-6 10-7v-3h1v3q9 1 10 7h1v10h3v-3a2.5 2.5 0 0 1 5 0v3h4V80z',
+        ].join('')} />
+        <path className="windows" d="M57 68a2 2 0 0 1 4 0v5h-4zM65 68a2 2 0 0 1 4 0v5h-4zM45 68h3v4h-3zM78 68h3v4h-3z" />
+      </g>
+      <g className="near">
+        <path d={[
+          // uspinjača: the hill and the arched upper station
+          'M84 80L106 58V80zM106 80V50a6 3 0 0 1 12 0V80z',
+          // Lotrščak: wide square tower under a jutting cornice, the round lookout with its balcony and cap,
+          // and the flagpole
+          'M124 80V32h26V80zM122 32v-3h30v3zM130 29v-2.5h14v2.5zM132.5 26.5v-7h9v7zM131 19.5l6-4 6 4z',
+          'M136.6 15.5v-10h.8v10z',
+          // St. Mark's: the broad steep roof seen from the side and the bell tower with its bulb cap
+          'M152 80V60l6-16h22l6 16V40h1v-3l3-5 3 5v3h1V80z',
+        ].join('')} />
+        {/* St. Mark's roof, without color: Croatia's checks on the left, Zagreb's three white towers on the right */}
+        <path className="slate" d="M153 60l6-15h20l6 15z" />
+        <path className="roof" d="M158 47h8v6.5l-4 3-4-3zM172 47h8v6.5l-4 3-4-3z" />
+        <path className="slate" d="M158 47h2v2h-2zM162 47h2v2h-2zM160 49h2v2h-2zM164 49h2v2h-2zM158 51h2v2h-2zM162 51h2v2h-2zM160 53h2v1.8h-2zM173 48h6v5.5l-3 2.2-3-2.2z" />
+        <path className="roof" d="M173.2 54v-1.4h5.6V54zM173.2 54V50.4h.4v-.6h.4v.6h.4v-.6h.4v.6V54zM175.2 54V49.2h.4v-.6h.4v.6h.4v-.6h.4v.6V54zM177.2 54V50.4h.4v-.6h.4v.6h.4v-.6h.4v.6V54z" />
+        {/* Lotrščak: windows, the iron wall anchors and the Croatian flag */}
+        <path className="windows" d="M129 40a2.5 2.5 0 0 1 5 0v5h-5zM140 40a2.5 2.5 0 0 1 5 0v5h-5zM135 22h4v2.5h-4z" />
+        <path className="anchors" d="M128 53l3 3m0-3l-3 3M143 53l3 3m0-3l-3 3M128 65l3 3m0-3l-3 3M143 65l3 3m0-3l-3 3" />
+        <path className="tiles" d="M137.4 5.5h6v1.4h-6z" />
+        <path className="roof" d="M137.4 6.9h6v1.4h-6z" />
+        <path d="M137.4 8.3h6v1.4h-6z" />
+        {HOUSES.map(([x, w, h]) => (
+          <g key={x}>
+            <path d={`M${x} 80v${-h}h${w}v${h}z`} />
+            <path className="tiles" d={`M${x - 1} ${80 - h}L${x + w / 2} ${80 - h - w * 0.4}L${x + w + 1} ${80 - h}z`} />
+            <path className="windows" d={`M${x + w / 2 - 1} ${80 - h + 2.5}h2v2h-2z`} />
+          </g>
+        ))}
+        <path className="windows" d="M109 62v-8a3 3 0 0 1 6 0v8z" />
+        <path className="track" d="M88 80L106 62" />
+        <path className="car" d="M92.5 72.5l5.7-5.7 4.2 4.2-5.7 5.7z" />
+      </g>
+    </svg>
+  )
+}
+
+function GitHubMark() {
+  return (
+    <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="currentColor">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+    </svg>
   )
 }

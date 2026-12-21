@@ -102,6 +102,21 @@ button { font: inherit; cursor: pointer; }
 
 .foot { margin-top: 24px; font-size: 14px; color: var(--dim); }
 .foot p { margin: 0 0 6px; }
+.skyline { display: block; width: 100%; height: 124px; margin: 28px 0 0; fill: var(--line); stroke: none; opacity: .85; overflow: visible; }
+.skyline .windows { fill: color-mix(in srgb, var(--bg), var(--line) 35%); }
+.skyline .roof { fill: color-mix(in srgb, #fff, var(--bg) 45%); }
+.skyline .back { fill: color-mix(in srgb, var(--line), var(--bg) 35%); }
+.skyline .near { fill: color-mix(in srgb, var(--line), var(--ink) 14%); }
+.skyline .far { opacity: .45; }
+.skyline .tiles { fill: color-mix(in srgb, #e07b39, var(--bg) 40%); }
+.skyline .slate { fill: color-mix(in srgb, var(--line), var(--ink) 30%); }
+.skyline .anchors { fill: none; stroke: color-mix(in srgb, var(--bg), var(--line) 35%); stroke-width: .9; }
+.skyline .cable, .skyline .gondola { fill: none; stroke: color-mix(in srgb, var(--line), var(--ink) 30%); stroke-width: .5; }
+.skyline .gondola-car { fill: color-mix(in srgb, var(--line), var(--ink) 30%); }
+.skyline .car { fill: color-mix(in srgb, var(--line), var(--ink) 35%); }
+.skyline .track { fill: none; stroke: var(--dim); stroke-width: 1; }
+.repo { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-top: 1px solid var(--line); color: var(--dim); }
+.repo:hover { color: var(--accent); }
 a { color: var(--accent); font-weight: 600; }
 
 @media (max-width: 30rem) {

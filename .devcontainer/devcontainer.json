@@ -1,0 +1,18 @@
+{
+  // VS Code opens the dev container: TypeScript sees src/ next to tsconfig.json and node_modules, as the build does.
+  "name": "EORI zahtjev",
+  // Runs on the host first: the container runs as the user who opened it, so files it writes stay theirs.
+  "initializeCommand": "printf 'HOST_UID=%s\\nHOST_GID=%s\\n' \"$(id -u)\" \"$(id -g)\" > .env",
+  "dockerComposeFile": ["../compose.yaml", "compose.yaml"],
+  "service": "dev",
+  "workspaceFolder": "/app",
+  "forwardPorts": [5173],
+  "customizations": {
+    "vscode": {
+      "extensions": ["TypeScriptTeam.native-preview"],
+      "settings": {
+        "typescript.experimental.useTsgo": true
+      }
+    }
+  }
+}

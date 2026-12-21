@@ -1,0 +1,13 @@
+# Over ../compose.yaml for VS Code: the sources and build setup are edited in the container, so they are writable.
+services:
+  dev:
+    # The host user may have no home in the image; VS Code needs one it can write.
+    environment:
+      HOME: /tmp/home
+    volumes:
+    - ./tooling/package.json:/app/package.json
+    - ./tooling/package-lock.json:/app/package-lock.json
+    - ./tooling/tsconfig.json:/app/tsconfig.json
+    - ./tooling/vite.config.ts:/app/vite.config.ts
+    - ./tooling/public:/app/public
+    - ./src:/app/src

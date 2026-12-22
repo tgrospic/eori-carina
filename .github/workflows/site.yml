@@ -6,6 +6,9 @@ on:
     tags: ['v*']
   pull_request:
     branches: [master]
+  # Sundays at noon in Zagreb (11:00 UTC in winter, 13:00 CEST in summer)
+  schedule:
+  - cron: '0 11 * * 0'
 
 permissions:
   contents: read
@@ -32,6 +35,16 @@ jobs:
       uses: actions/upload-pages-artifact@v4
       with:
         path: dist
+
+  offices:
+    name: 📮 Customs offices match carina.gov.hr
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    - name: 🔎 Compare with the EORI page
+      run: node tooling/check-offices.mjs
 
   deploy:
     name: 🚀 Publish to GitHub Pages

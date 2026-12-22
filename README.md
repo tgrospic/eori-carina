@@ -32,6 +32,8 @@ Kontejner radi kao korisnik koji ga je pokrenuo, pa datoteke koje zapiše ostaju
 
 CI objavljuje `dist/` na GitHub Pages kad se pushne tag `v*` (npr. `v1.0.0`). U postavkama repozitorija, pod Pages, izvor treba biti GitHub Actions, a u okruženju `github-pages` tagovi `v*` moraju biti dopušteni.
 
+CI se pokreće i svake nedjelje u podne i tada usporedi adrese carinskih ureda sa stranicom Carinske uprave (`node tooling/check-offices.mjs`).
+
 Stranica je statična. Build provjerava tipove, pokreće testove i sprema gotovu stranicu u `dist/`, koja se može postaviti na bilo koji poslužitelj:
 
 ```sh

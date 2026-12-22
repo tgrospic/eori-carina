@@ -6,8 +6,9 @@ Popunjava službeni zahtjev Carinske uprave za EORI broj ([izvor](https://carina
 
 1. Upiši ili zalijepi OIB u bilo kojem obliku: `69435151530`, `HR 694 351 515 30`, `OIB: HR-694-351-515-30`. Kontrolna znamenka provjerava se dok tipkaš.
 2. Uz ispravan OIB naziv, skraćeni naziv, ulica i mjesto popune se iz Sudskog registra.
-3. Popuni ostalo i pritisni **Spremi**. Obrazac se sprema kao novi zapis u popisu ispod polja OIB, a obrazac se isprazni.
+3. Popuni ostalo, odaberi carinski ured i pritisni **Spremi**. Obrazac se sprema kao novi zapis u popisu ispod polja OIB, a obrazac se isprazni.
 4. Pritisni **PDF** uz taj zapis. Popunjen obrazac otvara se u novoj kartici; ispiši ga, potpiši i predaj.
+5. Ili spremi PDF i pritisni **E-pošta** uz zapis: e-pošta odabranom carinskom uredu otvori se s popunjenim predmetom i tekstom. Priloži PDF i pošalji. Zahtjev ide samo uredu nadležnom za sjedište tvrtke.
 
 Dok tipkaš, obrazac se čuva kao jedini nacrt, prvi u popisu. Klik na spremljeni zapis učitava ga u obrazac; sam zapis se nikad ne mijenja, a prva izmjena od njega stvara nacrt. Spremanje obrasca jednakog nekom spremljenom zapisu ne dodaje ništa. **Očisti** prazni obrazac i briše nacrt; **×** briše zapis.
 

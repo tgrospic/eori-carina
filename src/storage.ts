@@ -44,7 +44,9 @@ export function sameForm(a: FormData, b: FormData): boolean {
 function normalize(list: Entry[]): Entry[] {
   const byNewest = [...list].sort((a, b) => b.at.localeCompare(a.at))
   const draft = byNewest.find(e => e.kind === 'draft')
-  return [...(draft ? [{ ...draft, id: DRAFT_ID }] : []), ...byNewest.filter(e => e.kind === 'saved')]
+  // Records from older versions lack newer fields.
+  const full = (e: Entry): Entry => ({ ...e, data: { ...emptyForm(), ...e.data } })
+  return [...(draft ? [full({ ...draft, id: DRAFT_ID })] : []), ...byNewest.filter(e => e.kind === 'saved').map(full)]
 }
 
 export function useEntries() {

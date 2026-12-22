@@ -10,6 +10,8 @@ export interface FormData {
   contact: string
   phone: string
   email: string
+  /** EORI address of the customs office the request goes to; not printed on the form. */
+  office: string
   place: string
   date: string
   consent: Consent
@@ -48,7 +50,7 @@ export function parseDate(text: string): Date | null {
 export function emptyForm(): FormData {
   return {
     oib: '', company: '', shortName: '', street: '', zip: '', city: '',
-    contact: '', phone: '', email: '', place: '', date: today(), consent: '',
+    contact: '', phone: '', email: '', office: '', place: '', date: today(), consent: '',
     vatCountry1: '', vatId1: '', vatCountry2: '', vatId2: '',
     customsCountry1: '', customsId1: '', customsCountry2: '', customsId2: '',
   }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { FillError } from './errors'
 import { emptyForm, extraPairs, formatDate, parseDate, type FormData } from './form'
+import { OFFICES, mailLink, officeFor, pdfName } from './offices'
 import { oibState, parseOib } from './oib'
 import { lookupCompany } from './sudreg'
 import { DRAFT_ID, hasContent, sameForm, useEntries, useTheme, type Entry, type Theme } from './storage'
@@ -15,8 +16,8 @@ type Lookup =
 // Opened on the click itself, while it still counts as the user's: a tab opened after an await is blocked.
 const openTab = () => window.open('', '_blank')
 
-/** Fills the official form with `data` and shows it in `tab`, or downloads it when pop-ups are blocked. */
-async function showPdf(data: FormData, tab: Window | null) {
+/** The official form filled with `data`, as a blob URL. */
+async function pdfUrl(data: FormData) {
   const [template, font] = await Promise.all(['obrazac.pdf', 'font.ttf'].map(async url => {
     const r = await fetch(url)
     if (!r.ok) throw new FillError('Nisam mogao učitati obrazac. Pokušaj ponovno.')
@@ -24,14 +25,21 @@ async function showPdf(data: FormData, tab: Window | null) {
   }))
   const { fillPdf } = await import('./fill')
   const pdf = await fillPdf(template, font, data)
-  const url = URL.createObjectURL(new Blob([pdf as BlobPart], { type: 'application/pdf' }))
+  return URL.createObjectURL(new Blob([pdf as BlobPart], { type: 'application/pdf' }))
+}
+
+function download(url: string, name: string) {
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+}
+
+/** Shows the filled form in `tab`, or downloads it when pop-ups are blocked. */
+async function showPdf(data: FormData, tab: Window | null) {
+  const url = await pdfUrl(data)
   if (tab) tab.location.href = url
-  else {
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `EORI-zahtjev-${parseOib(data.oib)}.pdf`
-    a.click()
-  }
+  else download(url, pdfName(data))
 }
 
 /** Day and month; the year only when it is not this year. */
@@ -63,6 +71,10 @@ export function App() {
   const [data, setData] = useState<FormData>(emptyForm)
   const [lookup, setLookup] = useState<Lookup>({ kind: 'idle' })
   const [status, setStatus] = useState<{ text: string; error?: boolean } | null>(null)
+  /** The saved record whose email is being confirmed. */
+  const [mailing, setMailing] = useState<Entry | null>(null)
+  const mailDialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => { if (mailing) mailDialog.current?.showModal() }, [mailing])
   const [consentHelp, setConsentHelp] = useState(false)
   const helpButton = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -92,7 +104,11 @@ export function App() {
 
   const edit = (next: (d: FormData) => FormData) => { touched.current = true; setStatus(null); setData(next) }
 
-  const set = <K extends keyof FormData>(key: K, value: FormData[K]) => edit(d => ({ ...d, [key]: value }))
+  /** A new city picks its office unless the user chose one: the office is still empty or the old city's guess. */
+  const withOffice = (prev: FormData, next: FormData): FormData =>
+    next.city !== prev.city && (!prev.office || prev.office === officeFor(prev.city))
+      ? { ...next, office: officeFor(next.city) ?? '' } : next
+  const set = <K extends keyof FormData>(key: K, value: FormData[K]) => edit(d => withOffice(d, { ...d, [key]: value }))
   const oib = parseOib(data.oib)
   const state = oibState(data.oib)
   // Like a dropdown: digits typed so far narrow the saved records; a complete OIB, like the draft, shows them all.
@@ -127,7 +143,7 @@ export function App() {
         edit(d => {
           const next = { ...d }
           for (const k of ['company', 'shortName', 'street', 'city'] as const) if (found[k]) next[k] = found[k]
-          return next
+          return withOffice(d, next)
         })
         setLookup({ kind: 'found', source: 'register' })
       })
@@ -142,6 +158,12 @@ export function App() {
       tab?.close()
       setStatus({ text: err instanceof FillError ? err.message : 'PDF se nije mogao pripremiti.', error: true })
     }
+  }
+
+  /** Opens the mail app with the email filled in; the PDF is attached by hand. */
+  function recordMail(e: Entry) {
+    // A webmail registered for mailto: opens in the new tab; without a tab (pop-ups blocked) it opens here.
+    if (!window.open(mailLink(e.data), '_blank')) location.href = mailLink(e.data)
   }
 
   /** Empties the form and drops the draft; saved records stay. */
@@ -191,14 +213,18 @@ export function App() {
           <ThemeSwitch theme={theme} onChange={setTheme} />
         </div>
         <h1>EORI zahtjev</h1>
-        <p className="lead">Upiši OIB, provjeri podatke i otvori popunjen službeni obrazac.</p>
+        <p className="lead">
+          Upiši OIB i provjeri podatke tvrtke. Stranica popuni službeni obrazac kao PDF i pripremi e-poštu nadležnom
+          carinskom uredu. Ti preuzmeš PDF, priložiš ga e-pošti i pošalješ.
+        </p>
+        <p className="lead aside"><em>Carina traži Word (.doc) obrazac e-poštom. Ova stranica ga popunjava umjesto tebe, jer netko mora.</em></p>
       </header>
 
       {status && !status.error && <p className="notice" role="status">{status.text}</p>}
 
       <form onSubmit={submit} onInvalidCapture={e => croatianMessage(e.target as Control)} onInputCapture={e => (e.target as Control).setCustomValidity?.('')}>
         <section className="card oib-card">
-          <label htmlFor="oib" className="oib-label">OIB tvrtke</label>
+          <label htmlFor="oib" className="oib-label">OIB tvrtke <span className="muted">(podaci iz Sudskog registra)</span></label>
           <div className={`oib-combo ${shown.length ? 'open' : ''}`}>
             <div className="oib-row">
               <div className={`oib-wrap ${state}`}>
@@ -232,10 +258,17 @@ export function App() {
                         </span>
                       </button>
                       {e.kind === 'saved' && (
-                        <button type="button" className="pdf-btn" aria-label={`Otvori PDF: ${name}`} title="Otvori PDF u novoj kartici"
+                        <button type="button" className="pdf-btn soft" aria-label={`Otvori PDF: ${name}`} title="Otvori PDF u novoj kartici"
                           onClick={() => recordPdf(e)}>
                           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5" /></svg>
                           PDF
+                        </button>
+                      )}
+                      {e.kind === 'saved' && (
+                        <button type="button" className="pdf-btn" aria-label={`Pripremi e-poštu: ${name}`}
+                          title="Pripremi e-poštu za carinski ured" onClick={() => setMailing(e)}>
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6" /></svg>
+                          E-pošta
                         </button>
                       )}
                       <button type="button" className="icon" aria-label={`Obriši ${name}`} title="Obriši iz preglednika"
@@ -276,6 +309,19 @@ export function App() {
           <div className="row">
             {text('phone', 'Telefon', { required: true, type: 'tel', maxLength: 45, autoComplete: 'tel' })}
             {text('email', 'E-pošta', { required: true, type: 'email', maxLength: 90, autoComplete: 'email' })}
+          </div>
+          <div className="office">
+            <Field label="Carinski ured kojem šalješ zahtjev" id="office">
+              <select id="office" name="office" value={data.office} onChange={e => set('office', e.target.value)} required
+                aria-describedby="office-hint">
+                <option value="">Odaberi grad</option>
+                {OFFICES.map(([name, email]) => <option key={email} value={email}>{name} · {email}</option>)}
+              </select>
+            </Field>
+            <p id="office-hint" className="hint">
+              🛡️ Samo ured nadležan za sjedište tvrtke. Zahtjev poslan na više adresa bit će{' '}
+              <a href="https://carina.gov.hr/e-carina/eori/2486" target="_blank" rel="noopener">odbijen 😠</a>
+            </p>
           </div>
           <div className="row">
             {text('place', 'Mjesto potpisa', { maxLength: 35, placeholder: data.city || 'Kao sjedište' })}
@@ -345,9 +391,31 @@ export function App() {
           <li>Zahtjev se pojavi gore, ispod OIB-a.</li>
           <li>Klikni PDF uz njega: popunjen obrazac otvara se u novoj kartici.</li>
           <li>Ispiši ga, potpiši i predaj Carini.</li>
+          <li>Ili spremi PDF i klikni E-pošta: otvori se e-pošta odabranom carinskom uredu. Priloži PDF i pošalji.</li>
         </ol>
         <p role="alert" className="status error">{status?.error ? status.text : ''}</p>
       </form>
+
+      {mailing && (
+        <dialog ref={mailDialog} className="modal" aria-labelledby="mail-h" onClose={() => setMailing(null)}>
+          <h2 id="mail-h">Priprema e-pošte</h2>
+          <p className="modal-label">Stranica će:</p>
+          <ul>
+            <li>✉️ Otvoriti e-poštu {mailing.data.office
+              ? <>uredu <strong>{mailing.data.office}</strong></>
+              : <>bez primatelja (upiši adresu carinskog ureda)</>} s popunjenim predmetom i tekstom.</li>
+          </ul>
+          <div className="modal-you">
+            <p className="modal-label">Ti zatim:</p>
+            <p>📎 <strong>Priloži PDF zahtjeva e-pošti i pošalji.</strong></p>
+            <p className="modal-note">PDF otvoriš gumbom PDF uz zapis i spremiš ga na računalo.</p>
+          </div>
+          <form method="dialog" className="actions">
+            <button className="ghost">Odustani</button>
+            <button className="primary" autoFocus onClick={() => recordMail(mailing)}>Nastavi</button>
+          </form>
+        </dialog>
+      )}
 
       <footer className="foot">
         <p>PDF nastaje u pregledniku i podaci ostaju na ovom uređaju. Alat ne predaje zahtjev Carini i nije službeni.</p>
@@ -363,7 +431,7 @@ export function App() {
 }
 
 function hint(state: ReturnType<typeof oibState>, lookup: Lookup): string {
-  if (state === 'empty') return 'Upiši ili zalijepi OIB, s razmacima ili HR prefiksom. Naziv i adresa tvrtke popune se iz Sudskog registra.'
+  if (state === 'empty') return ''
   if (state === 'typing') return 'OIB ima 11 znamenki.'
   if (state === 'invalid') return 'Ovaj OIB nije ispravan. Provjeri znamenke.'
   switch (lookup.kind) {
